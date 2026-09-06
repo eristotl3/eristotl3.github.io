@@ -138,3 +138,9 @@ https://eristotl3.github.io/?lang=en
 ```bash
 python3 -m http.server 8000
 ```
+
+## Pengulist demo
+
+The Pengulist section includes English and Japanese descriptions and two matching 25-second videos in `assets/pengulist-light.mp4` and `assets/pengulist-dark.mp4`, with PNG posters. `theme-video.js` follows the same `prefers-color-scheme` preference as the stylesheet and updates when it changes. The player preserves playback position, speed, and whether playback was paused. Native controls are available; playback does not start automatically.
+
+Run `node check-theme-video.cjs` from this directory to verify theme selection and switching. Editable Remotion sources are in `/Volumes/AppDev/pengulist_promo`.

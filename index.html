@@ -17,7 +17,7 @@
 <script>/* main.js が読めなかった場合に本文が消えたままにならないよう、3秒で保険を外す */
 var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.dataset.sewInit)d.className=d.className.replace(" js","");},3000);</script>
 <!-- 更新したら v= の数字を上げること。古い CSS がキャッシュされたままになるのを防ぐ -->
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <a class="skip-link" href="#main" data-en="Skip to content">本文へスキップ</a>
@@ -73,7 +73,7 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
   <!-- ============ 制作物 ============ -->
   <div class="patch patch--label" id="works">
     <h2 class="patch__title" data-en="Work">制作物</h2>
-    <p class="patch__aside" data-en="Independent projects &#183; 2">個人開発<span class="dot"></span>2件</p>
+    <p class="patch__aside" data-en="Independent projects &#183; 3">個人開発<span class="dot"></span>3件</p>
   </div>
 
   <!-- 追加するときは <article class="patch patch--work work"> のブロックを複製する -->
@@ -140,6 +140,30 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
       <div><dt data-en="Tests">テスト</dt><dd data-count="1000" data-en="1,000<span>lines</span>">1,000<span>行</span></dd></div>
       <div><dt data-en="Version">版</dt><dd>1.6.1</dd></div>
     </dl>
+  </article>
+
+  <article class="patch patch--feature work" id="pengulist" aria-labelledby="work-pengulist">
+    <div class="work__head">
+      <h3 class="work__name" id="work-pengulist">Pengulist</h3>
+      <p class="work__tag" data-en="A to-do app that rewards everyday progress with collectible penguins">毎日の達成を、ペンギンカードを集める楽しみにつなげるToDoアプリ</p>
+    </div>
+    <figure class="shots">
+      <video class="work__video" data-theme-video controls muted playsinline preload="metadata"
+        width="1920" height="1080" aria-label="Pengulist app demo" aria-describedby="pengulist-demo-description"
+        poster="assets/pengulist-light.png"
+        data-light="assets/pengulist-light.mp4" data-dark="assets/pengulist-dark.mp4"
+        data-light-poster="assets/pengulist-light.png" data-dark-poster="assets/pengulist-dark.png">
+        <source src="assets/pengulist-dark.mp4" type="video/mp4" media="(prefers-color-scheme: dark)">
+        <source src="assets/pengulist-light.mp4" type="video/mp4">
+        <a href="assets/pengulist-light.mp4">Pengulist demo</a>
+      </video>
+      <figcaption id="pengulist-demo-description" data-en="Complete a task, view streak progress, and use pebbles to reveal a penguin card. Silent demo, 25 seconds.">タスクを完了し、継続記録を確認。ペブルを使ってペンギンカードを獲得する流れ。25秒・音声なし。</figcaption>
+    </figure>
+    <div class="work__cols">
+      <p class="work__body" data-en="Pengulist connects everyday tasks to a small reward loop. Completing a task earns pebbles, with larger rewards for harder tasks. The Today screen shows what remains and how much you have finished, while streaks make progress across days visible.">Pengulistは、日々のタスク管理に小さなごほうびを組み合わせたアプリです。タスクを完了すると難易度に応じたペブルを獲得できます。Today画面で残りのタスクと達成度を確認でき、継続記録では日々の積み重ねを振り返れます。</p>
+      <p class="work__body" data-en="Earned pebbles can be spent to reveal penguin cards and build a collection. The app is built with Flutter and Dart, uses Riverpod for state management, and Supabase for its backend. The demo above shows the flow from checking off a task to revealing a card.">貯めたペブルでペンギンカードを獲得し、コレクションを増やせます。FlutterとDartで実装し、状態管理にRiverpod、バックエンドにSupabaseを使用しています。上のデモでは、タスクの完了からカードの獲得までの流れを紹介しています。</p>
+    </div>
+    <ul class="stack stagger"><li>Flutter</li><li>Dart</li><li>Riverpod</li><li>Supabase</li></ul>
   </article>
 
   <!-- ============ 実績・資格 ============ -->
@@ -226,5 +250,6 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
 </div>
 
 <script src="main.js?v=5" defer></script>
+<script src="theme-video.js?v=1" defer></script>
 </body>
 </html>
