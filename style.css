@@ -620,3 +620,8 @@ a { color: inherit; }
   .js .stagger > *, .js .patch.sewn .stagger > * { opacity: 1; transform: none; transition: none; }
   .shot img { animation: none !important; }
 }
+
+/* Supporting Aegis detail stays available without extending the main preview. */
+.work__more { margin: 18px 0 24px; border-block: 1px solid var(--border); }
+.work__more summary { cursor: pointer; padding: 12px 0; color: var(--ink-2); font-size: 14px; }
+.work__more .shots { margin-top: 12px; }

@@ -141,6 +141,10 @@ python3 -m http.server 8000
 
 ## Pengulist demo
 
-The Pengulist section includes English and Japanese descriptions and two matching 25-second videos in `assets/pengulist-light.mp4` and `assets/pengulist-dark.mp4`, with PNG posters. `theme-video.js` follows the same `prefers-color-scheme` preference as the stylesheet and updates when it changes. The player preserves playback position, speed, and whether playback was paused. Native controls are available; playback does not start automatically.
+The Pengulist section includes English and Japanese descriptions and two matching 25-second videos in `assets/pengulist-light.mp4` and `assets/pengulist-dark.mp4`, with PNG posters. `theme-video.js` follows the same `prefers-color-scheme` preference as the stylesheet and updates when it changes. The player preserves playback position, speed, and whether playback was paused. Native controls remain available. Videos autoplay muted when at least 35% visible, pause offscreen or in a hidden tab, respect manual pauses and reduced-motion preferences, and do not automatically restart after completion.
 
 Run `node check-theme-video.cjs` from this directory to verify theme selection and switching. Editable Remotion sources are in `/Volumes/AppDev/pengulist_promo`.
+
+## Aegis demo
+
+The main Aegis preview is an 18-second English demo in matching light and dark themes. Responses are scripted; no model API is called. A single Portfolio screenshot remains in an expandable section. Sources live in `/Volumes/AppDev/aegis_portfolio/aegis-demo`. Both demos share `theme-video.js` for viewport playback and theme selection.

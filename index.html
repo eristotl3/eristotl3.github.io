@@ -17,7 +17,7 @@
 <script>/* main.js が読めなかった場合に本文が消えたままにならないよう、3秒で保険を外す */
 var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.dataset.sewInit)d.className=d.className.replace(" js","");},3000);</script>
 <!-- 更新したら v= の数字を上げること。古い CSS がキャッシュされたままになるのを防ぐ -->
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <a class="skip-link" href="#main" data-en="Skip to content">本文へスキップ</a>
@@ -85,14 +85,26 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
     </div>
 
     <figure class="shots">
-      <div class="shot" style="--ratio: 2880 / 935">
-        <img src="assets/aegis-markets.png" alt="Aegis の Markets 画面。銘柄ごとに現在値と直近30日の値動き、ATR に対する変動幅の倍率、上限に対する保有比率、保有数と含み損益、RSI と200日線からの位置が一覧になっている。" loading="lazy" decoding="async">
-      </div>
-      <div class="shot" style="--ratio: 2874 / 1556">
-        <img src="assets/aegis-portfolio.png" alt="Aegis の Portfolio 画面。評価額と含み損益、AI 関連銘柄への集中度が上限に対して何パーセントかを示す帯、各銘柄の取得単価と評価額、30日相関と組入れ全体のベータ、行動フラグ、CSV と JSON での書き出しが並んでいる。" loading="lazy" decoding="async">
-      </div>
-      <figcaption data-en="Top: the watchlist. Bottom: holdings, with concentration and correlation checks.">上：監視銘柄の一覧　下：保有状況と、集中度・相関の点検</figcaption>
+      <video class="work__video" data-theme-video controls muted playsinline preload="metadata"
+        width="1920" height="1080" aria-label="Aegis agent debate demo" aria-describedby="aegis-demo-description"
+        poster="assets/aegis-light.png"
+        data-light="assets/aegis-light.mp4" data-dark="assets/aegis-dark.mp4"
+        data-light-poster="assets/aegis-light.png" data-dark-poster="assets/aegis-dark.png">
+        <source src="assets/aegis-dark.mp4" type="video/mp4" media="(prefers-color-scheme: dark)">
+        <source src="assets/aegis-light.mp4" type="video/mp4">
+        <a href="assets/aegis-light.mp4">Aegis demo</a>
+      </video>
+      <figcaption id="aegis-demo-description" data-en="Four agents debate, reconsider, and deliver a decision with dissent intact. Illustrative responses; no live AI calls. Silent demo, 18 seconds.">4つのAIが議論し、意見を見直し、反対意見も残した判断材料を提示します。応答はデモ用の例で、AIの実行はありません。18秒・音声なし。</figcaption>
     </figure>
+    <details class="work__more">
+      <summary data-en="Portfolio view">保有状況の画面を見る</summary>
+      <figure class="shots">
+        <div class="shot" style="--ratio: 2874 / 1556">
+          <img src="assets/aegis-portfolio.png" alt="Aegis Portfolio: holdings, concentration limits, correlation, and behavioral checks." loading="lazy" decoding="async">
+        </div>
+        <figcaption data-en="Holdings, with concentration and correlation checks.">保有状況と、集中度・相関の点検。</figcaption>
+      </figure>
+    </details>
 
     <div class="work__cols">
       <p class="work__body" data-en="I wanted to find out whether AI could genuinely analyse a market, argue it from opposing angles, and produce something worth reading. Prices arrive over the Alpaca WebSocket; Rust aggregates them into one-minute bars and computes the indicators. Four agents with assigned roles then argue it out, and a chair writes the summary.">「AI に実際に分析させ、異なる観点から議論させた上で判断材料を出せるのか」を確かめたくて作りました。Alpaca の WebSocket で価格を受け取り、Rust 側で1分足に集約して指標を計算します。その上で4つの役割を与えた AI が意見を出し合い、最後に議長役がまとめます。</p>
@@ -250,6 +262,6 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
 </div>
 
 <script src="main.js?v=5" defer></script>
-<script src="theme-video.js?v=1" defer></script>
+<script src="theme-video.js?v=2" defer></script>
 </body>
 </html>
