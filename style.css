@@ -1,109 +1,90 @@
 /* ============================================================
    岩田真幸 — portfolio
-   骨格：조각보（継ぎ接ぎ布）。布片ごとに地の色と丈が違い、
-   3px の隙間がそのまま縫い目になる。
+   キネティック・タイポグラフィ。文字そのものが画面の主役。
+
+   動くのは「区切りの瞬間」だけ：
+     表題の名前（読み込み時に一度）／各見出しと作品名（スクロールに連動）／
+     技術の帯（スクロールに連動）。読んでいる最中の本文は動かさない。
+   スクロール連動の動きはスクロール監視を一行も書かず、
+   CSS の animation-timeline で組んでいる。
+
    書体は3系統。明朝＝見出し、ゴシック＝本文、等幅＝数字と符号。
    ============================================================ */
 
 /* ── 1. トークン ─────────────────────────────────────── */
 
 :root {
-  /* 布と地 */
-  --kinari:      #e3dccb;   /* 地。パッチの隙間に見える色 */
-  --surface:     #faf7f0;   /* 布その一 */
-  --surface-2:   #f2ece0;   /* 布その二 */
-  --field:       #1e3a5f;   /* 色面のパッチ */
-  --on-field:    #f6f2e8;
-  --shot-bg:     #0b0d10;   /* スクリーンショットの下地 */
+  color-scheme: light dark;   /* スクロールバーや入力部品も地の色に合わせる */
 
-  /* 墨 */
-  --ink:         #1b1916;
-  --ink-2:       #57524a;
-  --ink-3:       #6d675b;
+  --bg:        #f1ece0;   /* 紙 */
+  --bg-2:      #e7e0d0;   /* 一段沈んだ紙。動画の下地など */
+  --ink:       #1b1916;
+  --ink-2:     #4f4a42;
+  --ink-3:     #625c50;   /* 小さい文字の下限。紙の上で 5.6:1 */
+  --line:      #d4cab5;   /* 罫線 */
+  --indigo:    #1e3a5f;   /* 強調する文字の色 */
+  --vermilion: #b8402a;   /* しるし。フォーカス、選択、区切りの四角 */
+  --shot-bg:   #0b0d10;
 
-  /* 差し色 */
-  --indigo:      #1e3a5f;
-  --vermilion:   #b8402a;
-
-  /* 線 */
-  --border:      #ddd5c3;
-  --hairline:    #e8e1d2;
-  --thread:      #b3aa96;
-
-  /* 書体 */
   --display: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", YuMincho, serif;
   --body: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
           "Hiragino Sans", "Yu Gothic", YuGothic, "Noto Sans JP",
           "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* 寸法 */
-  --pad:      clamp(22px, 3.2vw, 46px);
-  --seam:     3px;
-  --masthead: 54px;
-  --floor:    42px;
-  --maxw:     1180px;
+  --masthead: 56px;
+  --floor:    44px;
+  --safe-b:   env(safe-area-inset-bottom, 0px);
+  --gutter:   clamp(20px, 4.5vw, 64px);
+  --pad-l:    max(var(--gutter), env(safe-area-inset-left, 0px));
+  --pad-r:    max(var(--gutter), env(safe-area-inset-right, 0px));
+  --maxw:     1320px;
 
-  /* 加速度。この3本以外は使わない。
-     --spring-*  = 入場と状態変化（布が落ち着く動き）
-     --ease-snap = ホバーの手応え（跳ね返りは邪魔になる） */
-  --spring-snappy: cubic-bezier(.16, 1, .3, 1);
-  --spring-smooth: cubic-bezier(.16, 1, .3, 1);
-  --ease-snap:     cubic-bezier(.22, 1, .36, 1);
-}
-
-/* linear() が使える環境だけ、本物のばねに差し替える */
-@supports (animation-timing-function: linear(0, 1)) {
-  :root {
-    --spring-snappy: linear(
-      0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017 19.4%,
-      1.067 22.5%, 1.089 26%, 1.079 30.3%, 1.049 36%, 1.024 42.6%,
-      1.011 50.3%, 1.004 59.2%, 1.001 69.3%, 1
-    );
-    --spring-smooth: linear(
-      0, .004, .016 2.3%, .063 4.7%, .141 7.2%, .25 9.9%, .601 16.5%,
-      .815 21%, .929 25.2%, .987 29%, 1.025 33.5%, 1.042 38%, 1.04 43.5%,
-      1.027 50%, 1.013 57.5%, 1.005 67%, 1.001 79%, 1
-    );
-  }
+  /* Emil Kowalski の曲線。入ってくるものは強い ease-out、
+     画面の上を動くものは ease-in-out。CSS 既定の ease-* は弱すぎるので使わない */
+  --ease-out:    cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --kinari:    #0a0906;
-    --surface:   #23201a;
-    --surface-2: #1b1913;
-    --field:     #1a3355;
-    --on-field:  #eef1f6;
-
+    --bg:        #0d0c09;
+    --bg-2:      #17150f;
     --ink:       #ece7db;
-    --ink-2:     #a49d8d;
+    --ink-2:     #b9b2a3;
     --ink-3:     #948c7c;
-
-    --indigo:    #8fb2dd;
+    --line:      #2e2a22;
+    --indigo:    #9bb8e0;
     --vermilion: #e07a55;
-
-    --border:    #3d372d;
-    --hairline:  #302b23;
-    --thread:    #575040;
   }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* 固定の見出し帯と床が、アンカーの着地点やフォーカスした要素を隠さないように */
+  scroll-padding-top: calc(var(--masthead) + 16px);
+  scroll-padding-bottom: calc(var(--floor) + var(--safe-b) + 16px);
+}
 
 body {
   margin: 0;
   padding-top: var(--masthead);
-  padding-bottom: var(--floor);
-  background: var(--kinari);
+  padding-bottom: calc(var(--floor) + var(--safe-b));
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--body);
   font-size: 16px;
   line-height: 1.9;
   font-feature-settings: "palt" 1;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;   /* 横へ流れる文字が横スクロールを生まないように。hidden と違い sticky を壊さない */
 }
+
+/* 英語では全角の詰め組みを外し、行間もやや詰める */
+html[lang="en"] body { font-feature-settings: normal; line-height: 1.72; }
 
 /* 紙の粒。見えないが、平坦さは消える */
 body::after {
@@ -114,18 +95,22 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* 英語では全角の詰め組みを外し、行間もやや詰める */
-html[lang="en"] body { font-feature-settings: normal; line-height: 1.72; }
-html[lang="en"] .prose { max-width: 62ch; }
-html[lang="en"] .work__body, html[lang="en"] .record__note { max-width: 62ch; }
-
 ::selection { background: var(--vermilion); color: #fff; }
 a { color: inherit; }
+a, button, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--vermilion); outline-offset: 3px; }
+
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 
 .skip-link {
   position: absolute; left: -9999px; top: 0; z-index: 400;
-  background: var(--ink); color: var(--kinari); padding: 12px 20px;
+  background: var(--ink); color: var(--bg); padding: 12px 20px;
 }
 .skip-link:focus { left: 0; }
 
@@ -138,17 +123,17 @@ a { color: inherit; }
   position: fixed; inset: 0 0 auto; z-index: 200;
   height: var(--masthead);
   display: flex; align-items: center; gap: 24px;
-  padding: 0 clamp(14px, 2.5vw, 30px);
-  background: color-mix(in srgb, var(--kinari) 82%, transparent);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  border-bottom: 1px solid var(--border);
+  padding-inline: var(--pad-l) var(--pad-r);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--line);
 }
-@supports not (backdrop-filter: blur(1px)) { .masthead { background: var(--kinari); } }
+@supports not (backdrop-filter: blur(1px)) { .masthead { background: var(--bg); } }
 
 .masthead__name {
-  font-family: var(--display); font-weight: 700;
-  font-size: 15px; letter-spacing: .12em; text-decoration: none;
+  font-family: var(--mono); font-size: 13px; font-weight: 500;
+  letter-spacing: .04em; text-decoration: none;
 }
 .masthead__nav {
   margin-left: auto; display: flex; gap: 4px;
@@ -157,266 +142,233 @@ a { color: inherit; }
 .masthead__nav::-webkit-scrollbar { display: none; }
 .masthead__nav a {
   position: relative; white-space: nowrap; text-decoration: none;
-  display: flex; align-items: center; min-height: 44px;   /* タップ領域 */
+  display: flex; align-items: center; min-height: 44px;
   font-size: 12.5px; letter-spacing: .06em; color: var(--ink-2);
-  padding: 0 10px; transition: color .3s var(--ease-snap);
+  padding: 0 10px; transition: color .2s ease;
+}
+.masthead__nav a::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 10px; height: 1px;
+  background: var(--vermilion); transform: scaleX(0); transform-origin: right;
+  transition: transform .3s var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .masthead__nav a:hover { color: var(--ink); }
-}
-.masthead__nav a::after {
-  content: ""; position: absolute; left: 10px; right: 10px; bottom: 9px; height: 1px;
-  background: var(--vermilion); transform: scaleX(0); transform-origin: right;
-  transition: transform .32s var(--ease-snap);
-}
-@media (hover: hover) and (pointer: fine) {
   .masthead__nav a:hover::after { transform: scaleX(1); transform-origin: left; }
 }
 
 /* 言語の切り替え。押されている側だけが地色を持つ */
 .langtoggle {
   flex: 0 0 auto; display: flex; margin-left: 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
 }
 .langtoggle__btn {
   appearance: none; border: 0; background: none; cursor: pointer;
   font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em;
   color: var(--ink-3); padding: 0 11px; min-height: 44px;   /* タップ領域 */
-  transition: color .25s var(--ease-snap), background-color .25s var(--ease-snap);
+  transition: color .2s ease, background-color .2s ease;
 }
-.langtoggle__btn + .langtoggle__btn { border-left: 1px solid var(--border); }
-.langtoggle__btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.langtoggle__btn + .langtoggle__btn { border-left: 1px solid var(--line); }
+.langtoggle__btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 @media (hover: hover) and (pointer: fine) {
-  .langtoggle__btn[aria-pressed="false"]:hover { color: var(--ink); background: var(--surface-2); }
+  .langtoggle__btn[aria-pressed="false"]:hover { color: var(--ink); background: var(--bg-2); }
 }
 
-/* 狭い画面ではページ内リンクを隠す。4項目が135pxに収まらず、
-   横スクロールしないと2項目が見えない状態になるため。
-   一枚ものなので、素直に下へスクロールしてもらうほうが早い */
+/* 狭い画面ではページ内リンクを隠す。4項目が収まらず、
+   横スクロールしないと半分見えない状態になるため */
 @media (max-width: 600px) {
   .masthead__nav { display: none; }
   .langtoggle { margin-left: auto; }
 }
 
-/* ── 3. 継ぎ接ぎのグリッド ───────────────────────────── */
+/* ── 3. 骨組み ───────────────────────────────────────── */
 
-.quilt {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: var(--seam);
+.block {
   max-width: var(--maxw);
-  margin: 0 auto;
-  padding: clamp(10px, 2vw, 22px);
+  margin-inline: auto;
+  padding-inline: var(--pad-l) var(--pad-r);
 }
 
-.patch {
-  position: relative;
-  grid-column: 1 / -1;
-  background: var(--surface);
-  padding: var(--pad);
-  scroll-margin-top: calc(var(--masthead) + 14px);
+/* 見出しと作品名は「文字の窓」。中の文字がこの窓の下から上がってくる。
+   上下の余白は、明朝の払いやディセンダ（y など）を窓で削らないためのもの */
+.title, .project__name {
+  overflow-x: visible;
+  overflow-y: clip;
+  padding-block: .06em .16em;
+}
+.title__in, .project__in { display: inline-block; }
+
+.title {
+  margin: 0 0 clamp(24px, 3.6vw, 52px);
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(2.6rem, 8.5vw, 7rem);
+  line-height: .95; letter-spacing: .01em;
+  view-timeline-name: --title;
 }
 
-/* 縫い目。上辺と左辺に走る */
-.patch::before, .patch::after { content: ""; position: absolute; pointer-events: none; }
-.patch::before {
-  left: 12px; right: 12px; top: 11px; height: 1.5px;
-  background-image: repeating-linear-gradient(90deg, var(--thread) 0 5px, transparent 5px 11px);
-  transform: scaleX(0); transform-origin: left center;
+/* ── 4. 表題 ─────────────────────────────────────────── */
+
+.hero {
+  min-height: calc(100svh - var(--masthead) - var(--floor) - var(--safe-b));
+  display: flex; flex-direction: column;
+  gap: clamp(16px, 2.2vw, 28px);
+  padding-block: clamp(24px, 5svh, 56px) clamp(28px, 6svh, 64px);
 }
-.patch::after {
-  top: 11px; bottom: 12px; left: 11px; width: 1.5px;
-  background-image: repeating-linear-gradient(180deg, var(--thread) 0 5px, transparent 5px 11px);
-  transform: scaleY(0); transform-origin: center top;
-}
-
-@media (min-width: 940px) {
-  .patch--about   { grid-column: 1 / 9;  }
-  .patch--figures { grid-column: 9 / 13; }
-  .patch--record  { grid-column: 1 / 9;  }
-  .patch--links   { grid-column: 9 / 13; }
-}
-
-/* ── 4. 縫合（各パッチ一度きり） ─────────────────────── */
-
-.js .patch::before { transition: transform .55s var(--spring-snappy); }
-.js .patch::after  { transition: transform .55s var(--spring-snappy) .08s; }
-.js .patch > *     { opacity: 0; transform: translateY(14px); filter: blur(4px); }
-.js .patch.sewn > * {
-  opacity: 1; transform: none; filter: none;
-  transition: opacity .62s var(--spring-snappy), transform .62s var(--spring-snappy), filter .62s var(--spring-snappy);
-}
-.js .patch.sewn::before { transform: scaleX(1); }
-.js .patch.sewn::after  { transform: scaleY(1); }
-
-/* 一覧を持つ入れ物は、自分では動かず子に順番を譲る */
-.js .patch > .stagger,
-.js .patch.sewn > .stagger { opacity: 1; transform: none; filter: none; transition: none; }
-
-.js .stagger > * { opacity: 0; transform: translateY(12px); }
-.js .patch.sewn .stagger > * {
-  opacity: 1; transform: none;
-  transition: opacity .52s var(--spring-snappy), transform .58s var(--spring-snappy);
-}
-.js .patch.sewn .stagger > *:nth-child(1) { transition-delay: .26s; }
-.js .patch.sewn .stagger > *:nth-child(2) { transition-delay: .32s; }
-.js .patch.sewn .stagger > *:nth-child(3) { transition-delay: .38s; }
-.js .patch.sewn .stagger > *:nth-child(4) { transition-delay: .44s; }
-.js .patch.sewn .stagger > *:nth-child(5) { transition-delay: .50s; }
-.js .patch.sewn .stagger > *:nth-child(6) { transition-delay: .56s; }
-.js .patch.sewn .stagger > *:nth-child(7) { transition-delay: .62s; }
-.js .patch.sewn .stagger > *:nth-child(n+8) { transition-delay: .68s; }
-
-.js .patch.sewn > *:nth-child(1) { transition-delay: .14s; }
-.js .patch.sewn > *:nth-child(2) { transition-delay: .21s; }
-.js .patch.sewn > *:nth-child(3) { transition-delay: .28s; }
-.js .patch.sewn > *:nth-child(4) { transition-delay: .35s; }
-.js .patch.sewn > *:nth-child(5) { transition-delay: .42s; }
-.js .patch.sewn > *:nth-child(n+6) { transition-delay: .49s; }
-
-/* ── 5. 表題 ─────────────────────────────────────────── */
-
-.patch--hero {
-  min-height: clamp(360px, 62vh, 580px);
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center; gap: var(--pad);
-  padding-block: clamp(44px, 7vw, 84px);
-  background: var(--surface);
-}
-.hero__body { display: flex; flex-direction: column; gap: clamp(14px, 1.8vw, 22px); }
 
 .hero__eyebrow {
-  margin: 0; display: flex; align-items: center;
+  margin: 0 0 auto;
+  display: flex; align-items: center;
   font-family: var(--mono); font-size: 11px; font-weight: 500;
   letter-spacing: .22em; color: var(--ink-3);
 }
-.hero__name {
-  margin: 0; font-family: var(--display); font-weight: 700;
-  font-size: clamp(2.9rem, 9.5vw, 6rem);
-  line-height: 1.02; letter-spacing: .02em;
+
+/* 縦長の画面では、画面いっぱいの高さにすると名前が下端まで沈み、
+   ラベルとの間に空白だけが残る。中身の高さに任せ、間合いは固定する */
+@media (max-width: 700px) {
+  .hero { min-height: auto; padding-top: clamp(32px, 6svh, 56px); }
+  .hero__eyebrow { margin-bottom: clamp(56px, 12svh, 110px); }
 }
-.hero__gap { display: inline-block; width: .28em; }
+
+.hero__name {
+  margin: 0;
+  font-family: var(--display); font-weight: 800;
+  /* 幅だけでなく高さでも上限をかける。横長の画面で名前が縦にあふれ、
+     一文と所属が最初の画面からこぼれるのを防ぐ */
+  font-size: clamp(4rem, min(15.5vw, 21svh), 14rem);
+  line-height: .9; letter-spacing: -.01em;
+}
+/* 漢字は1行2字なので、横幅にはまだ余裕がある。効いてくるのは高さの上限 */
+html[lang="ja"] .hero__name { font-size: clamp(5rem, min(34vw, 27svh), 19rem); letter-spacing: .02em; }
+
+/* 1行ずつが窓。文字はこの窓の下から上がってくる */
+.hero__name .line {
+  display: block;
+  overflow: clip;
+  padding-block: .04em .16em;
+  margin-block: -.04em -.16em;
+}
+.hero__name .ch { display: inline-block; white-space: pre; }
+
 .hero__lead {
-  margin: 0; font-family: var(--display);
-  font-size: clamp(1.02rem, 2.3vw, 1.5rem); line-height: 1.95;
+  margin: 0; max-width: 30em;
+  font-family: var(--display); font-weight: 500;
+  font-size: clamp(1.1rem, 2.2vw, 1.6rem); line-height: 1.8;
   color: var(--indigo);
 }
 .hero__meta {
-  margin: 0; font-family: var(--mono);
-  font-size: 11.5px; letter-spacing: .12em; color: var(--ink-3);
+  margin: 0;
+  font-family: var(--mono); font-size: 11.5px;
+  letter-spacing: .12em; color: var(--ink-3);
 }
 
-/* 3×3 の継ぎ接ぎの印。読み始める前に組み上がって、以後動かない */
-.hero__mark {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
-  width: clamp(96px, 13vw, 152px); aspect-ratio: 1;
-  align-self: center;
-  overflow: clip;              /* 組み上がる前の布片を枠の外に出さない */
-}
-.hero__mark i { display: block; background: var(--c, var(--border)); }
-.js .hero__mark i {
-  opacity: 0;
-  transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.4);
-}
-.js .patch.sewn .hero__mark i {
-  opacity: 1; transform: none;
-  transition: opacity .5s var(--spring-snappy) var(--d), transform .74s var(--ease-snap) var(--d);
-}
-@media (max-width: 700px) {
-  /* 縦積みでは最小高さを外す。余った丈が空白として残ると、
-     読み手は本文に着く前に一画面分スクロールすることになる */
-  .patch--hero { grid-template-columns: 1fr; min-height: auto; gap: 30px; }
-  .hero__mark { justify-self: start; width: clamp(84px, 24vw, 108px); }
+/* ── 5. 私について ───────────────────────────────────── */
+
+.about { padding-block: clamp(72px, 10vw, 150px) 0; }
+
+.about__grid { display: grid; gap: clamp(40px, 5vw, 80px); }
+@media (min-width: 960px) {
+  .about__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
 }
 
-/* ── 6. 見出し ───────────────────────────────────────── */
-
-.patch__title {
-  display: flex; align-items: baseline; gap: 16px;
-  margin: 0 0 clamp(22px, 2.6vw, 34px);
-  font-family: var(--display); font-size: clamp(1.15rem, 2vw, 1.45rem);
-  font-weight: 700; letter-spacing: .07em; color: var(--ink);
-}
-.patch__title::after {
-  content: ""; flex: 1; height: 1px; background: var(--border);
-  transform: scaleX(0); transform-origin: left;
-}
-.js .patch.sewn .patch__title::after {
-  transform: scaleX(1);
-  transition: transform .8s var(--spring-smooth) .3s;
-}
-.patch__title--invert { color: var(--on-field); }
-.patch__title--invert::after { background: color-mix(in srgb, var(--on-field) 24%, transparent); }
-
-.patch--label {
-  display: flex; align-items: baseline; gap: 20px;
-  padding-block: clamp(18px, 2.2vw, 26px);
-  background: var(--surface-2);
-}
-.patch--label .patch__title { margin: 0; flex: 1; }
-.patch__aside {
-  margin: 0; font-family: var(--mono); font-size: 11px;
-  letter-spacing: .1em; color: var(--ink-3); white-space: nowrap;
-}
-
-/* ── 7. 本文 ─────────────────────────────────────────── */
-
-.prose { margin: 0; max-width: 33em; }
+.prose { max-width: 34em; }
+html[lang="en"] .prose { max-width: 62ch; }
 .prose p { margin: 0 0 1.6em; }
 .prose p:last-child { margin-bottom: 0; }
 
-/* ── 8. 要約（色面） ─────────────────────────────────── */
-
-.patch--figures { background: var(--field); color: var(--on-field); }
-.patch--figures::before,
-.patch--figures::after { background-image: repeating-linear-gradient(var(--dir, 90deg), color-mix(in srgb, var(--on-field) 34%, transparent) 0 5px, transparent 5px 11px); }
-.patch--figures::after { --dir: 180deg; }
-
-.figures { margin: 0; display: grid; gap: 0; }
+/* 主な実績。数字そのものを大きな活字として扱う */
+.figures__title {
+  margin: 0 0 14px;
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  letter-spacing: .2em; color: var(--vermilion);
+}
+.figures__list { margin: 0; }
 .figure {
-  display: flex; align-items: baseline; gap: 12px;
-  padding: 13px 0;
-  border-top: 1px solid color-mix(in srgb, var(--on-field) 16%, transparent);
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
 }
-.figure:last-child { border-bottom: 1px solid color-mix(in srgb, var(--on-field) 16%, transparent); }
-.figure dt {
-  font-size: 11.5px; letter-spacing: .04em;
-  color: color-mix(in srgb, var(--on-field) 66%, transparent);
-}
+.figure:last-child { border-bottom: 1px solid var(--line); }
+.figure dt { font-size: 13px; color: var(--ink-2); }
 .figure dd {
-  margin: 0 0 0 auto; font-family: var(--display); font-weight: 700;
-  font-size: 1.22rem; letter-spacing: .02em; white-space: nowrap;
+  margin: 0; white-space: nowrap;
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(1.7rem, 3.2vw, 2.7rem); line-height: 1;
+  color: var(--indigo);
   font-variant-numeric: tabular-nums;
 }
 
-/* ── 9. 制作物 ───────────────────────────────────────── */
+/* ── 6. 技術の帯 ─────────────────────────────────────── */
+/* ページで唯一の帯。スクロールした分だけ横へ流れる（自動では動かない）。
+   各作品の技術欄と同じ内容なので、支援技術には読ませない */
 
-.patch--feature { background: var(--surface); }
+.band {
+  margin-block: clamp(72px, 10vw, 150px) 0;
+  padding-block: clamp(14px, 2vw, 26px);
+  border-block: 1px solid var(--line);
+  overflow: clip;
+  view-timeline-name: --band;
+}
+.band__track {
+  display: flex; width: max-content;
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(2.4rem, 7vw, 6rem); line-height: 1.05;
+  white-space: nowrap;
+}
+.band__track span { display: inline-flex; align-items: center; }
+/* 区切りは朱の小さな四角。かつての継ぎ接ぎの名残 */
+.band__track span::after {
+  content: ""; width: .2em; height: .2em; margin-inline: .42em;
+  background: var(--vermilion);
+}
+/* 一つおきに袋文字にして、帯に強弱をつける */
+.band__track span:nth-child(even) {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--ink);
+}
 
-.work__head { margin-bottom: clamp(20px, 2.4vw, 30px); }
-.work__head--icon { display: flex; align-items: flex-start; gap: clamp(16px, 2vw, 26px); }
-.work__mark {
-  flex: 0 0 auto; width: clamp(56px, 7vw, 84px); height: auto;
-  border-radius: 22%; display: block;
+/* ── 7. 制作物 ───────────────────────────────────────── */
+
+.work { padding-block: clamp(72px, 10vw, 150px) 0; }
+.work__count {
+  margin: calc(-1 * clamp(10px, 1.6vw, 28px)) 0 0;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--ink-3);
 }
-.work__name {
-  margin: 0 0 .35em; font-family: var(--display); font-weight: 700;
-  font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1.15; letter-spacing: .02em;
+
+.project {
+  margin-top: clamp(48px, 7vw, 96px);
+  padding-top: clamp(40px, 6vw, 80px);
+  border-top: 1px solid var(--line);
 }
-.work__tag { margin: 0; max-width: 40em; font-size: .95rem; line-height: 1.75; color: var(--ink-2); }
+.project__head { margin-bottom: clamp(24px, 3vw, 40px); }
+.project__name {
+  margin: 0 0 .2em;
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(3rem, 11vw, 9rem);
+  line-height: .92; letter-spacing: -.005em;
+  view-timeline-name: --pname;
+}
+.project__tag {
+  margin: 0; max-width: 40em;
+  font-size: clamp(.98rem, 1.4vw, 1.1rem); line-height: 1.75;
+  color: var(--ink-2);
+}
+.project__row { display: flex; align-items: center; gap: 16px; }
+.project__mark { flex: 0 0 auto; width: clamp(48px, 5vw, 60px); height: auto; border-radius: 22%; display: block; }
+
 .work__body { margin: 0 0 1.5em; max-width: 33em; }
+html[lang="en"] .work__body { max-width: 62ch; }
 .work__body:last-of-type { margin-bottom: 0; }
-.work__cols { margin-bottom: clamp(20px, 2.4vw, 30px); }
+.work__cols { margin-bottom: clamp(22px, 2.6vw, 32px); }
 @media (min-width: 940px) {
   .work__cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 3vw, 48px); }
   .work__cols .work__body { margin-bottom: 0; }
 }
 
-.work__video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--surface); border: 1px solid var(--border); }
-
-/* スクリーンショット */
-.shots { margin: 0 0 clamp(22px, 2.6vw, 32px); display: grid; gap: var(--seam); }
+/* 動画と画面写真 */
+.shots { margin: 0 0 clamp(24px, 3vw, 36px); display: grid; gap: 4px; }
+.work__video {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+  background: var(--bg-2); border: 1px solid var(--line);
+}
 .shot {
   aspect-ratio: var(--ratio, 16 / 9);
   background: var(--shot-bg);
@@ -425,203 +377,229 @@ a { color: inherit; }
 }
 .shot img {
   display: block; width: 100%; height: 100%;
-  transition: transform .6s var(--ease-snap);
   object-fit: cover; object-position: center top;   /* 枠の比率で上から切る */
-  font-size: 12px; line-height: 1.7; color: #8fa0b4; padding: 16px;  /* 画像が無い間の alt 表示 */
+  font-size: 12px; line-height: 1.7; color: #8fa0b4; padding: 0;  /* 画像が無い間の alt 表示 */
 }
-/* この一枚だけが、このページで唯一の見せ場。布を広げるように上から開く */
-.js .shot { clip-path: inset(0 0 100% 0); }
-.js .patch.sewn .shot {
-  clip-path: inset(0 0 0 0);
-  transition: clip-path .95s var(--spring-smooth) .48s;
-}
-.js .patch.sewn .shot:nth-child(2) { transition-delay: .62s; }
-
-
 .shots--phone { grid-template-columns: repeat(3, minmax(0, 272px)); justify-content: start; gap: clamp(10px, 1.6vw, 20px); }
-.shot--phone { background: var(--surface-2); border-color: var(--border); }
+.shot--phone { background: var(--bg-2); border-color: var(--line); }
 .shot--phone img { object-fit: contain; object-position: center; }
 .shots--phone figcaption { grid-column: 1 / -1; }
 @media (max-width: 620px) {
-  .shots--phone { grid-template-columns: 1fr; }
   .shots--phone { grid-template-columns: minmax(0, 300px); }
 }
-
-/* 対応する環境だけ。transform しか動かさないので描画のやり直しが起きない */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .shot:not(.shot--phone) img {
-      animation: shot-drift linear both;
-      animation-timeline: view();
-      animation-range: entry 15% exit 85%;
-      will-change: transform;
-    }
-    @keyframes shot-drift {
-      from { transform: translateY(-2.2%) scale(1.045); }
-      to   { transform: translateY(2.2%)  scale(1.045); }
-    }
-  }
-}
-
 .shots figcaption {
   margin-top: 12px; font-family: var(--mono); font-size: 10.5px;
   letter-spacing: .08em; color: var(--ink-3);
 }
+
+.work__more { margin: 18px 0 24px; border-block: 1px solid var(--line); }
+.work__more summary { cursor: pointer; padding: 12px 0; min-height: 44px; color: var(--ink-2); font-size: 14px; }
+.work__more .shots { margin-top: 12px; }
 
 /* 技術スタック */
 .stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 clamp(18px, 2vw, 24px); padding: 0; list-style: none; }
 .stack li {
   font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em;
   padding: 4px 10px; color: var(--ink-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
 }
 
 /* 数値 */
 .metrics { display: flex; flex-wrap: wrap; gap: 0 clamp(28px, 4vw, 56px); margin: 0; }
 .metrics div { display: flex; flex-direction: column; gap: 3px; }
-.metrics dt {
-  font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--ink-3);
-}
+.metrics dt { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--ink-3); }
 .metrics dd {
   margin: 0; font-family: var(--mono); font-weight: 500;
   font-size: 1.15rem; letter-spacing: .01em; font-variant-numeric: tabular-nums;
 }
 .metrics dd span { font-size: .68em; margin-left: 2px; color: var(--ink-3); }
 
-/* ── 10. 実績・資格 ──────────────────────────────────── */
+/* ── 8. 実績・資格 ───────────────────────────────────── */
+
+.record { padding-block: clamp(72px, 10vw, 150px) 0; }
 
 .record__group {
-  margin: clamp(28px, 3vw, 40px) 0 4px;
-  font-family: var(--mono); font-size: 10.5px; font-weight: 500;
+  margin: clamp(32px, 4vw, 48px) 0 6px;
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
   letter-spacing: .2em; color: var(--vermilion);
 }
 .record__group:first-of-type { margin-top: 0; }
 
-.record { margin: 0; padding: 0; list-style: none; }
-.record__item {
-  padding: 15px 12px; margin: 0 -12px;
-  border-bottom: 1px solid var(--hairline);
-  transition: background-color .3s var(--ease-snap);
-}
-.record__item:first-child { border-top: 1px solid var(--hairline); }
+.record__list { margin: 0; padding: 0; list-style: none; }
+.record__item { padding: 16px 0; border-top: 1px solid var(--line); }
+.record__item:last-child { border-bottom: 1px solid var(--line); }
 
 .record__date {
-  margin: 0 0 3px; font-family: var(--mono); font-size: 10.5px;
+  margin: 0 0 3px; font-family: var(--mono); font-size: 11px;
   letter-spacing: .1em; color: var(--ink-3); font-variant-numeric: tabular-nums;
 }
-.record__name { margin: 0; font-size: 1rem; line-height: 1.65; }
+.record__name { margin: 0; font-size: 1.05rem; line-height: 1.6; }
 .record__name b {
-  font-family: var(--display); font-weight: 700;
-  color: var(--indigo); margin-left: .25em;
+  font-family: var(--display); font-weight: 800; font-size: 1.15em;
+  color: var(--indigo); margin-left: .3em;
 }
-.record__note { margin: .5em 0 0; max-width: 34em; font-size: .855rem; line-height: 1.85; color: var(--ink-2); }
+.record__note { margin: .45em 0 0; max-width: 36em; font-size: .88rem; line-height: 1.85; color: var(--ink-2); }
+html[lang="en"] .record__note { max-width: 62ch; }
 
-@media (min-width: 620px) {
-  .record__item { display: grid; grid-template-columns: 92px 1fr; column-gap: 20px; }
+@media (min-width: 640px) {
+  .record__item { display: grid; grid-template-columns: 110px 1fr; column-gap: 24px; }
   .record__date { grid-row: span 2; margin: 0; padding-top: .35em; }
 }
 
-/* ── 11. リンク ──────────────────────────────────────── */
+/* ── 9. リンク ───────────────────────────────────────── */
+/* 一語ずつを大きな活字として並べる。触ると語が少し進み、矢印が出る */
 
-.patch--links { display: flex; flex-direction: column; background: var(--surface-2); }
-.links { margin: 0; padding: 0; list-style: none; }
-.links a {
-  display: flex; align-items: center; gap: 12px;
-  min-height: 50px; padding: 10px 12px; margin: 0 -12px;
-  text-decoration: none; position: relative;
-  isolation: isolate;          /* これが無いと ::before(z-index:-1) が背景の下に潜る */
-  transition: color .28s var(--ease-snap);
-}
-.links a::before {
-  content: ""; position: absolute; inset: 0;
-  background: var(--surface);
-  transform: scaleX(0); transform-origin: left;
-  transition: transform .38s var(--ease-snap);
-  z-index: -1;
-}
-@media (hover: hover) and (pointer: fine) {
-  .links a:hover { color: var(--indigo); }
-  .links a:hover::before { transform: scaleX(1); }
-  .links a:hover .links__arrow { transform: none; opacity: 1; }
-  /* 実績の行。Aegis の表と同じで、目で追っている行が分かる */
-  .record__item:hover { background: var(--surface-2); }
-  /* 画面写真は近寄って見られる */
-  .shot--phone:hover img { transform: scale(1.025); }
-}
+.links { padding-block: clamp(72px, 10vw, 150px) clamp(40px, 5vw, 72px); }
 
-/* 押した手応え */
-.links a:active, .masthead__nav a:active, .masthead__name:active {
-  transform: scale(.985);
-  transition: transform .16s var(--ease-snap);
+.links__list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.links__list li { border-top: 1px solid var(--line); }
+.links__list a {
+  display: flex; align-items: baseline; gap: 16px;
+  min-height: 44px; padding: clamp(10px, 1.4vw, 18px) 0;
+  text-decoration: none;
 }
-.links li + li { border-top: 1px solid var(--hairline); }
-.links__icon { flex: 0 0 auto; width: 18px; height: 18px; }
-.links__label { font-size: .92rem; }
+.links__name {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(2rem, 6vw, 4.6rem); line-height: 1.05;
+  transition: translate .25s var(--ease-out), color .2s ease, scale .12s var(--ease-out);
+}
 .links__handle {
-  margin-left: auto; font-family: var(--mono); font-size: 10.5px;
-  color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  margin-left: auto; font-family: var(--mono); font-size: 11px;
+  color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
 }
 .links__arrow {
-  font-family: var(--mono); font-size: 11px; color: var(--ink-3);
-  transform: translate(-2px, 2px); opacity: 0;
-  transition: transform .3s var(--ease-snap), opacity .3s var(--ease-snap);
+  font-family: var(--mono); font-size: clamp(1.1rem, 2.2vw, 1.7rem);
+  color: var(--vermilion);
+  opacity: 0; translate: -10px 6px;
+  transition: opacity .2s ease, translate .25s var(--ease-out);
 }
+@media (hover: hover) and (pointer: fine) {
+  .links__list a:hover .links__name { translate: .12em 0; color: var(--indigo); }
+  .links__list a:hover .links__arrow { opacity: 1; translate: 0 0; }
+}
+/* キーボードで来た人にも、同じ手がかりを出す */
+.links__list a:focus-visible .links__arrow { opacity: 1; translate: 0 0; }
+/* 触れない端末では矢印を最初から出しておく。外部へ飛ぶことが分かるように */
+@media (hover: none) { .links__arrow { opacity: .7; translate: 0 0; } }
+/* 押した手応え */
+.links__list a:active .links__name { scale: .985; }
 
 .colophon {
-  display: flex; flex-wrap: wrap; gap: 6px 16px;
-  margin: auto 0 0; padding-top: clamp(24px, 3vw, 36px);
+  margin: clamp(28px, 4vw, 48px) 0 0;
   font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--ink-3);
 }
 
-/* ── 12. 床とハムスター ──────────────────────────────── */
-/* ハムスターは床の上を歩く。本文の上には決して乗らない */
+/* ── 10. 床とハムスター ──────────────────────────────── */
+/* ハムスターは床の上の定位置に立つマスコット。本文の上には決して乗らない */
 
 .floor {
   position: fixed; inset: auto 0 0; z-index: 180;
-  height: var(--floor);
-  background: var(--kinari);
-  border-top: 1px solid var(--border);
+  height: calc(var(--floor) + var(--safe-b));
+  padding-bottom: var(--safe-b);
+  background: var(--bg);
+  border-top: 1px solid var(--line);
   display: flex; align-items: center;
 }
 .floor__label {
-  margin-left: auto; padding-right: clamp(14px, 2.5vw, 30px);
-  /* 床は --kinari（濃い地）の上なので、--ink-3 だと 4.11:1 まで落ちる */
+  margin-left: auto; padding-right: var(--pad-r);
   font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--ink-2);
 }
-
-/* 定位置のマスコット。左右には動かず、その場で走り、毛づくろいし、眠る */
 .hamster {
-  position: absolute; bottom: 0;
-  left: clamp(12px, 2.2vw, 26px);
+  appearance: none; border: 0; background: none; cursor: pointer;
+  position: absolute; bottom: var(--safe-b);
+  left: max(12px, env(safe-area-inset-left, 0px));
   width: 48px; height: 44px; padding: 16px 4px 0;
-  cursor: pointer; background: none; border: 0;
   will-change: transform;
-  transition: transform .12s var(--ease-snap);
+  transition: transform .12s var(--ease-out);
 }
 .hamster canvas { display: block; width: 40px; height: 28px; image-rendering: pixelated; }
 
-/* ── 13. 動きを減らす設定 ────────────────────────────── */
+/* ── 11. 動き ────────────────────────────────────────── */
+
+@keyframes rise  { from { transform: translateY(105%); } }
+@keyframes up    { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fade  { from { opacity: 0; } }
+@keyframes drift { from { translate: 3.5vw 0; } to { translate: -3.5vw 0; } }
+@keyframes slide { from { translate: 0 0; } to { translate: -32% 0; } }
+
+/* 表題。読み込み時に一度だけ。名前が一字ずつ窓から上がり、
+   名前の終わりに重ねて一文と所属が続く（Lead → Support の波） */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__name .ch {
+    animation: rise var(--dur, .72s) var(--ease-out) both;
+    animation-delay: var(--d, 0s);
+  }
+  .hero__eyebrow { animation: fade .5s var(--ease-out) both; }
+  .hero__lead    { animation: up .6s var(--ease-out) .34s both; }
+  .hero__meta    { animation: up .5s var(--ease-out) .44s both; }
+}
+
+/* 見出し・作品名・帯。スクロールした分だけ進み、戻せば戻る。
+   スクロール監視は書かない。非対応の環境では文字は最初から見えている */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .title__in {
+      animation: rise var(--ease-out) both;
+      animation-timeline: --title;
+      animation-range: entry 10% entry 100%;
+    }
+    .project__in {
+      animation: rise var(--ease-out) both, drift linear both;
+      animation-timeline: --pname, --pname;
+      animation-range: entry 10% entry 100%, cover 0% cover 100%;
+    }
+    .band__track {
+      animation: slide linear both;
+      animation-timeline: --band;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+/* 本文・画面写真・一覧は、画面に入ったとき一度だけ現れる（JS が .is-in を付ける）。
+   main.js が読めなかった場合は head 側の保険が .js を外すので、何も隠れない */
+.js [data-reveal]:not([data-reveal="clip"]) { opacity: 0; transform: translateY(12px); }
+.js [data-reveal].is-in:not([data-reveal="clip"]) {
+  opacity: 1; transform: none;
+  transition: opacity .6s var(--ease-out), transform .6s var(--ease-out);
+}
+
+/* 画面写真と動画は、布を広げるように上から開く（入れ物は動かない） */
+.js [data-reveal="clip"] > :is(.shot, video) { clip-path: inset(0 0 100% 0); }
+.js [data-reveal="clip"].is-in > :is(.shot, video) {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path .9s var(--ease-out);
+}
+.js [data-reveal="clip"].is-in > .shot:nth-child(2) { transition-delay: .07s; }
+.js [data-reveal="clip"].is-in > .shot:nth-child(3) { transition-delay: .12s; }
+
+/* 一覧。入れ物は動かず、子が順に現れる。間隔は後ろほど詰める（等間隔は機械的に見える） */
+.js .stagger > * { opacity: 0; transform: translateY(10px); }
+.js .stagger.is-in > * {
+  opacity: 1; transform: none;
+  transition: opacity .5s var(--ease-out), transform .5s var(--ease-out);
+}
+.js .stagger.is-in > :nth-child(2) { transition-delay: .06s; }
+.js .stagger.is-in > :nth-child(3) { transition-delay: .105s; }
+.js .stagger.is-in > :nth-child(4) { transition-delay: .14s; }
+.js .stagger.is-in > :nth-child(5) { transition-delay: .165s; }
+.js .stagger.is-in > :nth-child(n+6) { transition-delay: .185s; }
+
+/* ── 12. 動きを減らす設定 ────────────────────────────── */
+/* 動きは畳むが、現れることは残す。位置は動かさず、不透明度だけを短く変える */
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .js .patch > *, .js .patch.sewn > * { opacity: 1; transform: none; filter: none; transition: none; }
-  .js .patch::before { transform: scaleX(1); transition: none; }
-  .js .patch::after  { transform: scaleY(1); transition: none; }
-  .js .hero__mark i, .js .patch.sewn .hero__mark i { opacity: 1; transform: none; transition: none; }
-  .links a, .links a::before, .links__arrow, .masthead__nav a::after { transition: none; }
-  .js .patch.sewn .patch__title::after,
-  .patch__title::after { transform: scaleX(1); transition: none; }
-  .js .shot, .js .patch.sewn .shot { clip-path: none; transition: none; }
-  .js .shot img, .js .patch.sewn .shot img { transform: none; transition: none; }
-  .record__item, .shot img { transition: none; }
-  .links a:active, .masthead__nav a:active, .masthead__name:active { transform: none; }
+  .hero { animation: fade .2s ease both; }
+  .js [data-reveal]:not([data-reveal="clip"]) { transform: none; }
+  .js [data-reveal].is-in:not([data-reveal="clip"]) { transition: opacity .2s ease; }
+  .js [data-reveal="clip"] > :is(.shot, video) { clip-path: none; }
+  .js .stagger > * { transform: none; }
+  /* :nth-child(n) で遅延指定と同じ詳細度にし、後勝ちで全部を同時に出す */
+  .js .stagger.is-in > :nth-child(n) { transition: opacity .2s ease; transition-delay: 0s; }
+  .links__name, .links__arrow { transition: color .2s ease, opacity .2s ease; }
+  .links__list a:hover .links__name { translate: none; }
+  .links__list a:active .links__name { scale: none; }
+  .masthead__nav a::after { transition: none; }
   .hamster { transition: none; }
-  .langtoggle__btn { transition: none; }
-  .js .stagger > *, .js .patch.sewn .stagger > * { opacity: 1; transform: none; transition: none; }
-  .shot img { animation: none !important; }
 }
-
-/* Supporting Aegis detail stays available without extending the main preview. */
-.work__more { margin: 18px 0 24px; border-block: 1px solid var(--border); }
-.work__more summary { cursor: pointer; padding: 12px 0; color: var(--ink-2); font-size: 14px; }
-.work__more .shots { margin-top: 12px; }
