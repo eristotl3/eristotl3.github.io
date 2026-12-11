@@ -1,36 +1,40 @@
 /* ============================================================
    岩田真幸 — portfolio
-   1. 縫合：各パッチが画面に入ったとき一度だけ縫い合わされる
-   2. ハムスター：歩いて登場し、以降はスクロール中だけ歩く
+   1. 現れる：本文・画面写真・一覧が、画面に入ったとき一度だけ現れる
+   2. 言語：日本語と英語の切り替え。表題の名前は一字ずつに分けて動かす
+   3. ハムスター：床の定位置で、スクロール中だけその場で走る
+   4. 行数のカウントアップ
+   見出し・作品名・技術の帯の動きは CSS の animation-timeline だけで組んでいる
    ============================================================ */
 
-document.documentElement.dataset.sewInit = '1';   // head 側の保険を解除
+document.documentElement.dataset.motionInit = '1';   // head 側の保険を解除
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- 1. 縫合 ---------- */
+/* ---------- 1. 現れる ---------- */
 
-const patches = document.querySelectorAll('.patch');
+const revealables = document.querySelectorAll('[data-reveal], .stagger');
+const show = (el) => el.classList.add('is-in');
 
 if (!('IntersectionObserver' in window)) {
-  patches.forEach(p => p.classList.add('sewn'));
+  revealables.forEach(show);
 } else {
+  let ioAlive = false;
   const io = new IntersectionObserver((entries) => {
+    ioAlive = true;
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      entry.target.classList.add('sewn');
-      io.unobserve(entry.target);   // 縫い終わったら二度と動かさない
+      show(entry.target);
+      io.unobserve(entry.target);   // 一度現れたら二度と隠さない
     }
-  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-  patches.forEach(p => io.observe(p));
+  }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+  revealables.forEach(el => io.observe(el));
 
-  // 保険：2.5秒経っても一枚も縫えていなければ、監視をあきらめて全部見せる。
-  // 正常時は初回の交差が即座に届くので、この分岐には入らない。
+  // 保険：観察が一度も応答しない環境では、待たずに全部見せる。
+  // 「何も現れていない」ではなく「観察が生きているか」で判断する。
+  // 前者だと、表題だけを見て止まっている読み手の画面で毎回誤作動する。
   setTimeout(() => {
-    if (!document.querySelector('.patch.sewn')) {
-      io.disconnect();
-      patches.forEach(p => p.classList.add('sewn'));
-    }
+    if (!ioAlive) { io.disconnect(); revealables.forEach(show); }
   }, 2500);
 }
 
@@ -45,18 +49,47 @@ const JA = new Map();
 I18N.forEach(el => JA.set(el, el.innerHTML));
 
 const TITLE = { ja: document.title, en: 'Masayuki Iwata' };
-const NAV = document.querySelector('.masthead__nav');
-const NAV_LABEL = { ja: NAV ? NAV.getAttribute('aria-label') : '', en: NAV ? NAV.dataset.enLabel : '' };
+// aria-label の英語は data-en-label に持たせる（ナビとハムスター）
+const LABELLED = document.querySelectorAll('[data-en-label]');
+const JA_LABEL = new Map();
+LABELLED.forEach(el => JA_LABEL.set(el, el.getAttribute('aria-label')));
 
-function setLang(lang, remember) {
+/* 表題の名前を一字ずつに分ける。間隔は後ろほど詰める（等間隔は機械的に見える）。
+   fast は言語を切り替えたとき。新しい言語の名前が、短く組み直される */
+function splitHero(fast) {
+  const lines = document.querySelectorAll('.hero__name .line');
+  const chars = [];
+  lines.forEach(line => {
+    const text = line.textContent;
+    line.textContent = '';
+    for (const c of text) {               // for…of は文字単位なので、サロゲートペアも割れない
+      const s = document.createElement('span');
+      s.className = 'ch';
+      s.textContent = c;
+      line.appendChild(s);
+      chars.push(s);
+    }
+  });
+  const n = chars.length;
+  const total = Math.min((fast ? 0.05 : 0.09) * (n - 1), fast ? 0.2 : 0.32);
+  chars.forEach((s, i) => {
+    const t = n > 1 ? i / (n - 1) : 0;
+    s.style.setProperty('--d', (total * (1 - (1 - t) ** 2)).toFixed(3) + 's');
+  });
+  const h1 = document.querySelector('.hero__name');
+  if (h1) h1.style.setProperty('--dur', fast ? '.5s' : '.72s');
+}
+
+function setLang(lang, remember, fast) {
   const en = lang === 'en';
   I18N.forEach(el => { el.innerHTML = en ? el.dataset.en : JA.get(el); });
+  LABELLED.forEach(el => el.setAttribute('aria-label', en ? el.dataset.enLabel : JA_LABEL.get(el)));
   document.documentElement.lang = en ? 'en' : 'ja';
   document.title = en ? TITLE.en : TITLE.ja;
-  if (NAV) NAV.setAttribute('aria-label', en ? NAV_LABEL.en : NAV_LABEL.ja);
   document.querySelectorAll('.langtoggle__btn').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   });
+  splitHero(fast);
   if (remember) { try { localStorage.setItem('lang', lang); } catch (e) {} }
 }
 
@@ -67,32 +100,13 @@ try { saved = localStorage.getItem('lang'); } catch (e) {}
 setLang(urlLang === 'en' || urlLang === 'ja' ? urlLang : (saved === 'en' ? 'en' : 'ja'), false);
 
 document.querySelectorAll('.langtoggle__btn').forEach(btn => {
-  btn.addEventListener('click', () => setLang(btn.dataset.lang, true));
+  btn.addEventListener('click', () => {
+    if (btn.getAttribute('aria-pressed') === 'true') return;   // 同じ言語を押しても組み直さない
+    setLang(btn.dataset.lang, true, true);
+  });
 });
 
-/* ---------- 1b. 3×3 の継ぎ接ぎの印 ---------- */
-/* 布片が散らばった状態から一度だけ組み上がる。組み上がったら動かない。 */
-
-const MARK_COLORS = [
-  'var(--field)', 'var(--surface-2)', 'var(--vermilion)',
-  'var(--border)', 'var(--field)',    'var(--border)',
-  'var(--vermilion)', 'var(--surface-2)', 'var(--field)',
-];
-const mark = document.getElementById('mark');
-if (mark) {
-  const rand = (n) => (Math.random() * 2 - 1) * n;
-  MARK_COLORS.forEach((c, i) => {
-    const cell = document.createElement('i');
-    cell.style.setProperty('--c', c);
-    cell.style.setProperty('--dx', rand(34).toFixed(1) + 'px');
-    cell.style.setProperty('--dy', rand(34).toFixed(1) + 'px');
-    cell.style.setProperty('--r', rand(24).toFixed(1) + 'deg');
-    cell.style.setProperty('--d', (0.2 + i * 0.045).toFixed(3) + 's');
-    mark.appendChild(cell);
-  });
-}
-
-/* ---------- 2. ハムスター ---------- */
+/* ---------- 3. ハムスター ---------- */
 
 const SCALE = 2;                 // 20x14 のドット絵を 40x28 に拡大
 const PALETTE = {
@@ -250,7 +264,12 @@ addEventListener('scroll', () => {
 }, { passive: true });
 
 el.addEventListener('click', () => {
-  if (REDUCED) return;
+  // 動きを減らす設定でも、押したことには応える。跳ねずに瞬きだけする
+  if (REDUCED) {
+    draw(frame(FEET.stand, { blink: true }), 0);
+    setTimeout(() => draw(frame(FEET.stand), 0), 200);
+    return;
+  }
   clearTimers(); stopLoop(); stopTick();
   state = 'hop';
   let n = 0;
@@ -270,7 +289,7 @@ if (REDUCED) {
   idle();
 }
 
-/* ---------- 3. 数値のカウントアップ ---------- */
+/* ---------- 4. 数値のカウントアップ ---------- */
 /* 実際に数えた行数なので、増えていく表示に意味がある */
 
 const counters = document.querySelectorAll('.metrics dd[data-count]');

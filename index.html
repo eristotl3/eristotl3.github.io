@@ -2,28 +2,28 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>岩田真幸</title>
 <meta name="description" content="岩田真幸。自分が本当に使うものを、納得がいくまで作る。個人開発のプロダクトとこれまでの実績。">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Eristotl3">
 <meta property="og:description" content="自分が本当に使うものを、納得がいくまで作る。">
-<meta name="theme-color" content="#e5dece" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c0b07" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f1ece0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0c09" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e5dece'/%3E%3Crect x='3' y='3' width='15' height='15' fill='%231e3a5f'/%3E%3Crect x='18' y='18' width='11' height='11' fill='%23c1452b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>/* main.js が読めなかった場合に本文が消えたままにならないよう、3秒で保険を外す */
-var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.dataset.sewInit)d.className=d.className.replace(" js","");},3000);</script>
+var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.dataset.motionInit)d.className=d.className.replace(" js","");},3000);</script>
 <!-- 更新したら v= の数字を上げること。古い CSS がキャッシュされたままになるのを防ぐ -->
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <a class="skip-link" href="#main" data-en="Skip to content">本文へスキップ</a>
 
 <header class="masthead">
-  <a class="masthead__name" href="#top">Eristotl3</a>
+  <a class="masthead__name" href="#top" translate="no">Eristotl3</a>
   <nav class="masthead__nav" aria-label="ページ内" data-en-label="On this page">
     <a href="#about" data-en="About">私について</a>
     <a href="#works" data-en="Work">制作物</a>
@@ -36,55 +36,63 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
   </div>
 </header>
 
-<main id="main" class="quilt">
+<main id="main">
 
   <!-- ============ 表題 ============ -->
-  <header class="patch patch--hero" id="top">
-    <div class="hero__body">
-      <p class="hero__eyebrow" data-enter="0">PORTFOLIO<span class="rule"></span>2026</p>
-      <h1 class="hero__name" data-enter="1" data-en="Masayuki Iwata">岩田<span class="hero__gap"></span>真幸</h1>
-      <p class="hero__lead" data-enter="2" data-en="I build the tools I actually use,<br>and I keep working until they are right.">自分が本当に使うものを、<br>納得がいくまで作る。</p>
-      <p class="hero__meta" data-enter="3" data-en="Waseda University &#183; Independent projects">早稲田大学<span class="dot"></span>個人開発</p>
-    </div>
-    <div class="hero__mark" id="mark" aria-hidden="true"></div>
-  </header>
-
-  <!-- ============ 私について ============ -->
-  <section class="patch patch--about" id="about" aria-labelledby="about-h">
-    <h2 class="patch__title" id="about-h" data-en="About">私について</h2>
-    <div class="prose">
-      <p data-en="In high school I led the programming club, running a weekly study group for the five of us. For the school festival we built a game in Unity set in our own school, and visitors played it on the day.">高校ではプログラミング同好会で部長を務め、5人で毎週の勉強会を運営していました。文化祭に向けて Unity で学校をテーマにしたゲームを作り、当日は来場者に実際に遊んでもらいました。</p>
-      <p data-en="I am studying how AI systems actually work, and I want to turn that into products people can use. In my own projects I build things that solve problems I have had myself, and I care about carrying them all the way to something that genuinely runs. I want the kind of engineering skill that holds up at enterprise scale, and to keep adding to what I have built.">今は、AI がどういう仕組みで動いているのかを学びながら、それを実際に使える製品の形にすることに関心があります。個人開発では、自分が困っていたことを解決するものを作り、きちんと動くところまで持っていくことを大切にしています。エンタープライズの水準で通用する実装力を身につけて、作ったものを積み上げていきたいと考えています。</p>
-    </div>
+  <!-- 名前は読み上げ用（sr-only）と見た目用（一字ずつ動く）を分けている。
+       見た目用は JS が一字ずつに分けるので、支援技術には読ませない -->
+  <section class="block hero" id="top">
+    <p class="hero__eyebrow">PORTFOLIO<span class="rule"></span>2026</p>
+    <h1 class="hero__name">
+      <span class="sr-only" data-en="Masayuki Iwata">岩田真幸</span>
+      <span aria-hidden="true">
+        <span class="line" data-en="Masayuki">岩田</span>
+        <span class="line" data-en="Iwata">真幸</span>
+      </span>
+    </h1>
+    <p class="hero__lead" data-en="I build the tools I actually use,<br>and I keep working until they are right.">自分が本当に使うものを、<br>納得がいくまで作る。</p>
+    <p class="hero__meta" data-en="Waseda University &#183; Independent projects">早稲田大学<span class="dot"></span>個人開発</p>
   </section>
 
-  <!-- ============ 実績の要約（色面のパッチ） ============ -->
-  <aside class="patch patch--figures" aria-labelledby="figures-h">
-    <h2 class="patch__title patch__title--invert" id="figures-h" data-en="Highlights">主な実績</h2>
-    <dl class="figures stagger">
+  <!-- ============ 私について ============ -->
+  <section class="block about" id="about" aria-labelledby="about-h">
+    <h2 class="title" id="about-h"><span class="title__in" data-en="About">私について</span></h2>
+    <div class="about__grid">
+      <div class="prose" data-reveal>
+      <p data-en="In high school I led the programming club, running a weekly study group for the five of us. For the school festival we built a game in Unity set in our own school, and visitors played it on the day.">高校ではプログラミング同好会で部長を務め、5人で毎週の勉強会を運営していました。文化祭に向けて Unity で学校をテーマにしたゲームを作り、当日は来場者に実際に遊んでもらいました。</p>
+      <p data-en="I am studying how AI systems actually work, and I want to turn that into products people can use. In my own projects I build things that solve problems I have had myself, and I care about carrying them all the way to something that genuinely runs. I want the kind of engineering skill that holds up at enterprise scale, and to keep adding to what I have built.">今は、AI がどういう仕組みで動いているのかを学びながら、それを実際に使える製品の形にすることに関心があります。個人開発では、自分が困っていたことを解決するものを作り、きちんと動くところまで持っていくことを大切にしています。エンタープライズの水準で通用する実装力を身につけて、作ったものを積み上げていきたいと考えています。</p>
+      </div>
+      <aside class="figures" aria-labelledby="figures-h">
+        <h3 class="figures__title" id="figures-h" data-en="Highlights">主な実績</h3>
+        <dl class="figures__list stagger">
       <div class="figure"><dt data-en="EIKEN">実用英語技能検定</dt><dd data-en="Grade 1">1級</dd></div>
       <div class="figure"><dt>TOEFL iBT</dt><dd>100</dd></div>
       <div class="figure"><dt data-en="TOPIK">韓国語能力試験</dt><dd data-en="Level 6">6級</dd></div>
       <div class="figure"><dt data-en="JDLA G-test">JDLA G検定</dt><dd data-en="Passed">合格</dd></div>
       <div class="figure"><dt data-en="P Programming Test">P共通テスト</dt><dd data-en="1st in Kyoto">京都府1位</dd></div>
-    </dl>
-  </aside>
+        </dl>
+      </aside>
+    </div>
+  </section>
 
-  <!-- ============ 制作物 ============ -->
-  <div class="patch patch--label" id="works">
-    <h2 class="patch__title" data-en="Work">制作物</h2>
-    <p class="patch__aside" data-en="Independent projects &#183; 3">個人開発<span class="dot"></span>3件</p>
+  <!-- ============ 技術の帯（装飾。各作品の技術欄と同じ内容） ============ -->
+  <div class="band" aria-hidden="true" translate="no">
+    <p class="band__track"><span>Rust</span><span>TypeScript</span><span>Flutter</span><span>Tauri</span><span>Dart</span><span>React</span><span>Supabase</span><span>SQLite</span><span>Riverpod</span><span>Unity</span><span>Rust</span><span>TypeScript</span><span>Flutter</span><span>Tauri</span><span>Dart</span><span>React</span></p>
   </div>
 
-  <!-- 追加するときは <article class="patch patch--work work"> のブロックを複製する -->
+  <!-- ============ 制作物 ============ -->
+  <!-- 作品を増やすときは <article class="project"> を丸ごと複製する -->
+  <section class="block work" id="works" aria-labelledby="works-h">
+    <h2 class="title" id="works-h"><span class="title__in" data-en="Work">制作物</span></h2>
+    <p class="work__count" data-en="Independent projects &#183; 3">個人開発<span class="dot"></span>3件</p>
 
-  <article class="patch patch--feature work" aria-labelledby="work-aegis">
-    <div class="work__head">
-      <h3 class="work__name" id="work-aegis">Aegis</h3>
-      <p class="work__tag" data-en="A desktop app where several AI agents argue a position, then set out what the call actually rests on">複数の AI に議論させて、株式の判断材料を提示するデスクトップアプリ</p>
-    </div>
+    <article class="project" aria-labelledby="work-aegis">
+      <header class="project__head">
+        <h3 class="project__name" id="work-aegis" translate="no"><span class="project__in">Aegis</span></h3>
+  <p class="project__tag" data-en="A desktop app where several AI agents argue a position, then set out what the call actually rests on">複数の AI に議論させて、株式の判断材料を提示するデスクトップアプリ</p>
+      </header>
 
-    <figure class="shots">
+    <figure class="shots" data-reveal="clip">
       <video class="work__video" data-theme-video controls muted playsinline preload="metadata"
         width="1920" height="1080" aria-label="Aegis agent debate demo" aria-describedby="aegis-demo-description"
         poster="assets/aegis-light.png"
@@ -100,66 +108,66 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
       <summary data-en="Portfolio view">保有状況の画面を見る</summary>
       <figure class="shots">
         <div class="shot" style="--ratio: 2874 / 1556">
-          <img src="assets/aegis-portfolio.png" alt="Aegis Portfolio: holdings, concentration limits, correlation, and behavioral checks." loading="lazy" decoding="async">
+          <img src="assets/aegis-portfolio.png" width="2874" height="1556" alt="Aegis Portfolio: holdings, concentration limits, correlation, and behavioral checks." loading="lazy" decoding="async">
         </div>
         <figcaption data-en="Holdings, with concentration and correlation checks.">保有状況と、集中度・相関の点検。</figcaption>
       </figure>
     </details>
 
-    <div class="work__cols">
+    <div class="work__cols" data-reveal>
       <p class="work__body" data-en="I wanted to find out whether AI could genuinely analyse a market, argue it from opposing angles, and produce something worth reading. Prices arrive over the Alpaca WebSocket; Rust aggregates them into one-minute bars and computes the indicators. Four agents with assigned roles then argue it out, and a chair writes the summary.">「AI に実際に分析させ、異なる観点から議論させた上で判断材料を出せるのか」を確かめたくて作りました。Alpaca の WebSocket で価格を受け取り、Rust 側で1分足に集約して指標を計算します。その上で4つの役割を与えた AI が意見を出し合い、最後に議長役がまとめます。</p>
       <p class="work__body" data-en="Every output has to state what would prove the call wrong, and the strongest argument against it. Past predictions are scored after the fact. There is deliberately no buy or sell indicator. Building it taught me where the TradingView and Alpaca APIs are, and are not, the right tool.">出力には必ず「この判断が誤りだと分かる条件」と「最も強い反対意見」を含めるようにしました。予測が当たったかどうかも、後から採点しています。売買を示唆する信号灯はあえて実装していません。作る過程で、TradingView や Alpaca の API の使いどころを知ることができました。</p>
     </div>
 
-    <ul class="stack stagger"><li>Tauri</li><li>Rust</li><li>React</li><li>TypeScript</li><li>SQLite</li></ul>
-    <dl class="metrics stagger">
+    <ul class="stack" translate="no"><li>Tauri</li><li>Rust</li><li>React</li><li>TypeScript</li><li>SQLite</li></ul>
+    <dl class="metrics">
       <div><dt>Rust</dt><dd data-count="15600" data-en="15,600<span>lines</span>">15,600<span>行</span></dd></div>
       <div><dt>TypeScript</dt><dd data-count="4500" data-en="4,500<span>lines</span>">4,500<span>行</span></dd></div>
       <div><dt data-en="Platform">対象</dt><dd>macOS</dd></div>
     </dl>
-  </article>
+    </article>
 
-  <article class="patch patch--feature work" aria-labelledby="work-kouza">
-    <div class="work__head work__head--icon">
-      <img class="work__mark" src="assets/kouza-note.png" alt="" width="256" height="256" loading="lazy" decoding="async">
-      <div>
-        <h3 class="work__name" id="work-kouza">口座ノート</h3>
-        <p class="work__tag" data-en="A household ledger that tracks and analyses spending across several accounts and cards, entirely on your own devices">複数の口座とカードにまたがる支出を、手元だけで追跡・分析する家計簿アプリ</p>
-      </div>
-    </div>
+    <article class="project" aria-labelledby="work-kouza">
+      <header class="project__head">
+        <h3 class="project__name" id="work-kouza" translate="no"><span class="project__in" data-en="Kouza Note">口座ノート</span></h3>
+        <div class="project__row">
+  <img class="project__mark" src="assets/kouza-note.png" alt="" width="256" height="256" loading="lazy" decoding="async">
+  <p class="project__tag" data-en="A household ledger that tracks and analyses spending across several accounts and cards, entirely on your own devices">複数の口座とカードにまたがる支出を、手元だけで追跡・分析する家計簿アプリ</p>
+        </div>
+      </header>
 
-    <figure class="shots shots--phone">
+    <figure class="shots shots--phone" data-reveal="clip">
       <div class="shot shot--phone" style="--ratio: 1080 / 2424">
-        <img src="assets/kouza-home.png" alt="口座ノートの概要画面。現在の残高、今月の入出金の合計、最も多い支出のカテゴリと前月比が並んでいる。" loading="lazy" decoding="async">
+        <img width="1080" height="2424" src="assets/kouza-home.png" alt="口座ノートの概要画面。現在の残高、今月の入出金の合計、最も多い支出のカテゴリと前月比が並んでいる。" loading="lazy" decoding="async">
       </div>
       <div class="shot shot--phone" style="--ratio: 1080 / 2424">
-        <img src="assets/kouza-list.png" alt="口座ノートの入出金画面。日付とカテゴリ、金額の一覧が収入と支出で色分けされている。" loading="lazy" decoding="async">
+        <img width="1080" height="2424" src="assets/kouza-list.png" alt="口座ノートの入出金画面。日付とカテゴリ、金額の一覧が収入と支出で色分けされている。" loading="lazy" decoding="async">
       </div>
       <div class="shot shot--phone" style="--ratio: 1080 / 2424">
-        <img src="assets/kouza-analysis.png" alt="口座ノートの分析画面。月ごとの収入と支出、収支の差額と、カテゴリ別の支出をドーナツ図で示している。" loading="lazy" decoding="async">
+        <img width="1080" height="2424" src="assets/kouza-analysis.png" alt="口座ノートの分析画面。月ごとの収入と支出、収支の差額と、カテゴリ別の支出をドーナツ図で示している。" loading="lazy" decoding="async">
       </div>
       <figcaption data-en="From left: overview, transactions, analysis.">左から　概要　入出金　分析</figcaption>
     </figure>
 
-    <div class="work__cols">
+    <div class="work__cols" data-reveal>
       <p class="work__body" data-en="It started because my spending was scattered across several accounts and cards and I could never see the whole picture. It imports CSV statements, so there is no entering transactions one at a time.">自分の消費が複数の口座とカードに散らばっていて、全体を把握できないことが出発点でした。CSV の取り込みに対応させたので、明細を一件ずつ入力する手間がありません。</p>
       <p class="work__body" data-en="Records stay on the device. Devices sync directly over the local network, encrypted. Nothing is sent to a cloud service.">記録は端末内にだけ残り、機種同士の同期は同一ネットワーク内で暗号化して直接やり取りします。クラウドには一切送っていません。</p>
     </div>
 
-    <ul class="stack stagger"><li>Flutter</li><li>Dart</li><li>Android</li><li>macOS</li></ul>
-    <dl class="metrics stagger">
+    <ul class="stack" translate="no"><li>Flutter</li><li>Dart</li><li>Android</li><li>macOS</li></ul>
+    <dl class="metrics">
       <div><dt data-en="Source">本体</dt><dd data-count="5200" data-en="5,200<span>lines</span>">5,200<span>行</span></dd></div>
       <div><dt data-en="Tests">テスト</dt><dd data-count="1000" data-en="1,000<span>lines</span>">1,000<span>行</span></dd></div>
       <div><dt data-en="Version">版</dt><dd>1.6.1</dd></div>
     </dl>
-  </article>
+    </article>
 
-  <article class="patch patch--feature work" id="pengulist" aria-labelledby="work-pengulist">
-    <div class="work__head">
-      <h3 class="work__name" id="work-pengulist">Pengulist</h3>
-      <p class="work__tag" data-en="A to-do app that rewards everyday progress with collectible penguins">毎日の達成を、ペンギンカードを集める楽しみにつなげるToDoアプリ</p>
-    </div>
-    <figure class="shots">
+    <article class="project" id="pengulist" aria-labelledby="work-pengulist">
+      <header class="project__head">
+        <h3 class="project__name" id="work-pengulist" translate="no"><span class="project__in">Pengulist</span></h3>
+  <p class="project__tag" data-en="A to-do app that rewards everyday progress with collectible penguins">毎日の達成を、ペンギンカードを集める楽しみにつなげるToDoアプリ</p>
+      </header>
+    <figure class="shots" data-reveal="clip">
       <video class="work__video" data-theme-video controls muted playsinline preload="metadata"
         width="1920" height="1080" aria-label="Pengulist app demo" aria-describedby="pengulist-demo-description"
         poster="assets/pengulist-light.png"
@@ -171,19 +179,20 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
       </video>
       <figcaption id="pengulist-demo-description" data-en="Complete a task, view streak progress, and use pebbles to reveal a penguin card. Silent demo, 25 seconds.">タスクを完了し、継続記録を確認。ペブルを使ってペンギンカードを獲得する流れ。25秒・音声なし。</figcaption>
     </figure>
-    <div class="work__cols">
+    <div class="work__cols" data-reveal>
       <p class="work__body" data-en="Pengulist connects everyday tasks to a small reward loop. Completing a task earns pebbles, with larger rewards for harder tasks. The Today screen shows what remains and how much you have finished, while streaks make progress across days visible.">Pengulistは、日々のタスク管理に小さなごほうびを組み合わせたアプリです。タスクを完了すると難易度に応じたペブルを獲得できます。Today画面で残りのタスクと達成度を確認でき、継続記録では日々の積み重ねを振り返れます。</p>
       <p class="work__body" data-en="Earned pebbles can be spent to reveal penguin cards and build a collection. The app is built with Flutter and Dart, uses Riverpod for state management, and Supabase for its backend. The demo above shows the flow from checking off a task to revealing a card.">貯めたペブルでペンギンカードを獲得し、コレクションを増やせます。FlutterとDartで実装し、状態管理にRiverpod、バックエンドにSupabaseを使用しています。上のデモでは、タスクの完了からカードの獲得までの流れを紹介しています。</p>
     </div>
-    <ul class="stack stagger"><li>Flutter</li><li>Dart</li><li>Riverpod</li><li>Supabase</li></ul>
-  </article>
+    <ul class="stack" translate="no"><li>Flutter</li><li>Dart</li><li>Riverpod</li><li>Supabase</li></ul>
+    </article>
+  </section>
 
   <!-- ============ 実績・資格 ============ -->
-  <section class="patch patch--record" id="record" aria-labelledby="record-h">
-    <h2 class="patch__title" id="record-h" data-en="Record">実績・資格</h2>
+  <section class="block record" id="record" aria-labelledby="record-h">
+    <h2 class="title" id="record-h"><span class="title__in" data-en="Record">実績・資格</span></h2>
 
     <h3 class="record__group" data-en="Languages">語学</h3>
-    <ul class="record stagger">
+    <ul class="record__list stagger">
       <li class="record__item">
         <p class="record__date">2026.08</p>
         <p class="record__name">TOEFL iBT <b>100</b></p>
@@ -200,7 +209,7 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
     </ul>
 
     <h3 class="record__group" data-en="Certifications">資格</h3>
-    <ul class="record stagger">
+    <ul class="record__list stagger">
       <li class="record__item">
         <p class="record__date">2023.03</p>
         <p class="record__name" data-en="JDLA Deep Learning for GENERAL <b>Passed, 2023 #3</b>">JDLA Deep Learning for GENERAL（G検定） <b>2023 #3 合格</b></p>
@@ -209,7 +218,7 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
     </ul>
 
     <h3 class="record__group" data-en="Competitions">大会</h3>
-    <ul class="record stagger">
+    <ul class="record__list stagger">
       <li class="record__item">
         <p class="record__date">2023.01</p>
         <p class="record__name" data-en="P Programming Test <b>1st in Kyoto</b>">P共通テスト <b>京都府1位</b></p>
@@ -223,7 +232,7 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
     </ul>
 
     <h3 class="record__group" data-en="Activities">課外活動</h3>
-    <ul class="record stagger">
+    <ul class="record__list stagger">
       <li class="record__item">
         <p class="record__date" data-en="Year 1, high school">高校1年次</p>
         <p class="record__name" data-en="Programming Club <b>President</b>">プログラミング同好会 <b>部長</b></p>
@@ -233,21 +242,13 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
   </section>
 
   <!-- ============ リンク ============ -->
-  <footer class="patch patch--links" id="links" aria-labelledby="links-h">
-    <h2 class="patch__title" id="links-h" data-en="Links">リンク</h2>
-    <ul class="links stagger">
-      <li><a href="https://github.com/eristotl3" rel="me noopener" aria-label="GitHub（eristotl3）">
-        <svg class="links__icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-        <span class="links__label">GitHub</span><span class="links__handle">eristotl3</span><span class="links__arrow" aria-hidden="true">↗</span></a></li>
-      <li><a href="https://x.com/masayejun1004" rel="me noopener" aria-label="X（@masayejun1004）">
-        <svg class="links__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        <span class="links__label">X</span><span class="links__handle">@masayejun1004</span><span class="links__arrow" aria-hidden="true">↗</span></a></li>
-      <li><a href="https://www.linkedin.com/in/eristotl3/" rel="me noopener" aria-label="LinkedIn（eristotl3）">
-        <svg class="links__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0z"/></svg>
-        <span class="links__label">LinkedIn</span><span class="links__handle">eristotl3</span><span class="links__arrow" aria-hidden="true">↗</span></a></li>
-      <li><a href="https://www.instagram.com/eristotl3/" rel="me noopener" aria-label="Instagram（eristotl3）">
-        <svg class="links__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none"/></svg>
-        <span class="links__label">Instagram</span><span class="links__handle">eristotl3</span><span class="links__arrow" aria-hidden="true">↗</span></a></li>
+  <footer class="block links" id="links" aria-labelledby="links-h">
+    <h2 class="title" id="links-h"><span class="title__in" data-en="Links">リンク</span></h2>
+    <ul class="links__list stagger" translate="no">
+      <li><a href="https://github.com/eristotl3" rel="me noopener"><span class="links__name">GitHub</span><span class="links__handle">eristotl3</span><span class="links__arrow" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://x.com/masayejun1004" rel="me noopener"><span class="links__name">X</span><span class="links__handle">@masayejun1004</span><span class="links__arrow" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://www.linkedin.com/in/eristotl3/" rel="me noopener"><span class="links__name">LinkedIn</span><span class="links__handle">eristotl3</span><span class="links__arrow" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://www.instagram.com/eristotl3/" rel="me noopener"><span class="links__name">Instagram</span><span class="links__handle">eristotl3</span><span class="links__arrow" aria-hidden="true">↗</span></a></li>
     </ul>
     <p class="colophon"><span>© <span id="year">2026</span> 岩田真幸</span></p>
   </footer>
@@ -255,13 +256,13 @@ var d=document.documentElement;d.className+=" js";setTimeout(function(){if(!d.da
 </main>
 
 <div class="floor">
-  <span class="floor__label" aria-hidden="true">eristotl3.github.io</span>
-  <div class="hamster" id="hamster" aria-hidden="true">
-    <canvas id="hamster-canvas" width="40" height="28"></canvas>
-  </div>
+  <span class="floor__label" aria-hidden="true" translate="no">eristotl3.github.io</span>
+  <button type="button" class="hamster" id="hamster" aria-label="ハムスターをつつく" data-en-label="Poke the hamster">
+    <canvas id="hamster-canvas" width="40" height="28" aria-hidden="true"></canvas>
+  </button>
 </div>
 
-<script src="main.js?v=5" defer></script>
+<script src="main.js?v=6" defer></script>
 <script src="theme-video.js?v=2" defer></script>
 </body>
 </html>
